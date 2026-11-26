@@ -1,11 +1,15 @@
 # Blob Island
 
 A single-page web demo of Fisher's principle: why animals are born about half male.
-Blobs on an island carry one heritable gene, the chance a baby is a son. Selection pushes it toward 50%.
+Blobs on a low-poly island carry one heritable "sun chance", the odds a baby is a son. Selection pushes it toward 50%.
 
-Scenarios: mostly daughters, mostly sons, no food limit, half of sons die young, only the top 10% of males father.
-Sliders control starting ratio, gene variety, carrying capacity, son survival, fathering share, mutation and speed.
+Rules (rebuilt from the 8 Minute Analysis video "Why Aren't There Way More Women Than Men?", not the creator's code):
+- Every female has one baby a season. The father is a random eligible male.
+- A baby is a son with probability equal to the average of its parents' sun chances. It inherits one parent's sun chance, plus a mutation.
+- Nobody dies of old age. With limited food, the island keeps a random sample of adults and babies together.
 
-Inspired by the 8 Minute Analysis video "Why Aren't There Way More Women Than Men?". Built from the video's description, not a copy of the creator's code.
+Scenarios: every mother the same, mothers can differ, starting from the other end, no food limit,
+half of sons die young, only the top 10% of males father. Sliders control starting sun chance, mutation,
+food capacity, son survival, fathering share and speed. Charts show population (log scale), share of sons and babies each season.
 
 Open `index.html` in a browser. No build step.
