@@ -1,0 +1,381 @@
+<title>Blob Island</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: island canvas left, HUD + controls right, sex-ratio chart full width below. */
+:root {
+  --bg: #eef2f4; --panel: #ffffff; --fg: #14212b; --muted: #5b6b77; --line: #d5dde2;
+  --female: #e0457b; --male: #2f6fdb; --amber: #c97d10;
+  --water: #cfe3ec; --island: #dfe7c6; --island-edge: #c4d09b;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1318; --panel: #151e25; --fg: #e6eef3; --muted: #8da0ad; --line: #263540;
+    --female: #ff7a9c; --male: #5b9bff; --amber: #f0b34f;
+    --water: #10222c; --island: #1f3a30; --island-edge: #2b4e40; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1318; --panel: #151e25; --fg: #e6eef3; --muted: #8da0ad; --line: #263540;
+  --female: #ff7a9c; --male: #5b9bff; --amber: #f0b34f;
+  --water: #10222c; --island: #1f3a30; --island-edge: #2b4e40; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font-family: var(--font-display); font-size: 28px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 6px 0 0; max-width: 68ch; }
+.main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.panel h2 { font-family: var(--font-display); font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; font-weight: 500; }
+.stage { padding: 0; overflow: hidden; position: relative; }
+#island { display: block; width: 100%; aspect-ratio: 10 / 9; background: var(--water); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.ring { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--amber); margin-right: 5px; vertical-align: -2px; }
+.banner { position: absolute; left: 12px; right: 12px; top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
+.stats div { min-width: 0; }
+.stats dt { color: var(--muted); font-size: 12px; }
+.stats dd { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats dd small { font-family: var(--font-body); font-size: 12px; font-weight: 400; color: var(--muted); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+  padding: 6px 10px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--male); border-color: var(--male); color: #fff; font-weight: 600; }
+button[aria-pressed="true"] { border-color: var(--amber); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-top: 12px; }
+.ctl label { font-weight: 500; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--muted); }
+.ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--male); margin: 0; }
+.ctl .hint { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 500; }
+#chart { display: block; width: 100%; height: 260px; }
+.chartkey { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.chartkey i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; }
+.note { color: var(--muted); font-size: 12px; max-width: 90ch; }
+@media (max-width: 820px) { .main { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Blob Island</h1>
+    <p class="lede">Each blob carries one gene: the chance that a baby is a son. Mothers and fathers pass it on, mutations nudge it, and the island's food decides who gets to have grandchildren. Start it lopsided and watch where it settles.</p>
+  </header>
+
+  <div class="main">
+    <section class="panel stage" aria-label="Island">
+      <canvas id="island" role="img" aria-label="Blobs wandering on an island: pink females and blue males"></canvas>
+      <div id="banner" class="banner" hidden></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--female)"></i>Female</span>
+        <span><i class="dot" style="background:var(--male)"></i>Male (bigger = stronger)</span>
+        <span id="ringKey" hidden><i class="ring"></i>Allowed to father</span>
+      </div>
+    </section>
+
+    <div style="display:grid;gap:16px;min-width:0">
+      <section class="panel" aria-label="Live numbers">
+        <h2>Live numbers</h2>
+        <dl class="stats">
+          <div><dt>Generation</dt><dd id="sGen">0</dd></div>
+          <div><dt>Population</dt><dd id="sPop">0</dd></div>
+          <div><dt>Adults who are male</dt><dd id="sAdult">0%</dd></div>
+          <div><dt>Babies born male</dt><dd id="sBorn">0%</dd></div>
+          <div><dt>Males who fathered</dt><dd id="sFath">0%</dd></div>
+          <div><dt>Busiest father</dt><dd id="sTop">0 <small>kids</small></dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" aria-label="Controls">
+        <h2>Scenarios</h2>
+        <div class="presets" id="presets"></div>
+        <div class="row" style="margin-top:12px">
+          <button id="play" class="primary" type="button">Pause</button>
+          <button id="step" type="button">Step</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+
+        <div class="ctl"><label for="start">Males at the start</label><output id="startO"></output>
+          <input id="start" type="range" min="2" max="98" step="1"><span class="hint">Applies on reset.</span></div>
+        <div class="ctl"><label for="spread">Gene variety at the start</label><output id="spreadO"></output>
+          <input id="spread" type="range" min="0" max="20" step="1"><span class="hint">0% means every mother starts identical. Applies on reset.</span></div>
+        <div class="check"><input id="food" type="checkbox"><label for="food">Limited food</label></div>
+        <div class="ctl"><label for="cap">Island carrying capacity</label><output id="capO"></output>
+          <input id="cap" type="range" min="100" max="1500" step="50"><span class="hint" id="capHint"></span></div>
+        <div class="ctl"><label for="surv">Sons who survive to adulthood</label><output id="survO"></output>
+          <input id="surv" type="range" min="10" max="100" step="5"></div>
+        <div class="ctl"><label for="fath">Males allowed to father (biggest first)</label><output id="fathO"></output>
+          <input id="fath" type="range" min="2" max="100" step="1"></div>
+        <div class="ctl"><label for="mut">Mutation size</label><output id="mutO"></output>
+          <input id="mut" type="range" min="0" max="8" step="0.5"></div>
+        <div class="ctl"><label for="speed">Speed</label><output id="speedO"></output>
+          <input id="speed" type="range" min="1" max="30" step="1"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Sex ratio over time">
+    <h2>Male share over generations</h2>
+    <canvas id="chart" role="img" aria-label="Line chart of the male share of adults and of newborns by generation"></canvas>
+    <div class="chartkey">
+      <span><i style="border-color:var(--male)"></i>Adults who are male</span>
+      <span><i style="border-color:var(--amber)"></i>Babies born male (the gene)</span>
+      <span><i style="border-color:var(--muted);border-top-style:dashed"></i>50%</span>
+    </div>
+  </section>
+  <p class="note">Each generation: every female picks one eligible male and has ten babies. Each baby is a son with probability equal to the average of its parents' genes, and inherits one parent's gene plus a small mutation. Then sons may die young, and if food is limited the island keeps a random sample of survivors up to its carrying capacity. Sons that die young still cost their parents a baby slot, so the newborn ratio holds near 50% while the adult ratio drops. Without a food limit the island is capped at 3,000 so the page stays quick. At most 700 blobs are drawn.</p>
+</div>
+
+<script>
+/*SIM-START*/
+const HARD_CAP = 3000, LITTER = 10;
+const DEFAULTS = { start: 10, spread: 10, food: true, cap: 600, surv: 100, fath: 100, mut: 2, speed: 8 };
+const P = Object.assign({}, DEFAULTS);
+let pop = [], gen = 0, history = [], extinct = false, lastStats = null;
+
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+function gauss() { const u = Math.random() || 1e-9, v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+function newBlob(male, g, x, y) {
+  return { m: male, g, s: 0.6 + Math.random() * 0.8, x, y, vx: 0, vy: 0, top: false, kids: 0, born: 0 };
+}
+function randomSpot() {
+  for (;;) { const x = Math.random() * 1000, y = Math.random() * 900; if (inIsland(x, y, 0.92)) return [x, y]; }
+}
+function inIsland(x, y, k) { const dx = (x - 500) / (450 * k), dy = (y - 450) / (400 * k); return dx * dx + dy * dy < 1; }
+
+function markEligible() {
+  const males = pop.filter(a => a.m).sort((a, b) => b.s - a.s);
+  const n = Math.max(1, Math.ceil(males.length * P.fath / 100));
+  pop.forEach(a => { a.top = false; });
+  for (let i = 0; i < n && i < males.length; i++) males[i].top = true;
+}
+
+function resetSim() {
+  pop = []; gen = 0; history = []; extinct = false;
+  for (let i = 0; i < P.cap; i++) {
+    const g = clamp01(P.start / 100 + gauss() * P.spread / 100);
+    const [x, y] = randomSpot();
+    pop.push(newBlob(Math.random() < P.start / 100, g, x, y));
+  }
+  markEligible();
+  lastStats = computeStats(0, 0, 0, 0);
+  record(lastStats);
+}
+
+function computeStats(bornM, bornTotal, fathered, topKids) {
+  const males = pop.reduce((n, a) => n + (a.m ? 1 : 0), 0);
+  const meanG = pop.length ? pop.reduce((s, a) => s + a.g, 0) / pop.length : 0;
+  return {
+    gen, n: pop.length, adultMale: pop.length ? males / pop.length : 0,
+    bornMale: bornTotal ? bornM / bornTotal : meanG, males, fathered, topKids
+  };
+}
+function record(s) { history.push({ gen: s.gen, adult: s.adultMale, born: s.bornMale }); }
+
+function step() {
+  if (extinct) return;
+  const females = pop.filter(a => !a.m);
+  const elig = pop.filter(a => a.m && a.top);
+  const males = pop.filter(a => a.m);
+  if (!females.length || !males.length) { extinct = true; return; }
+  elig.forEach(m => { m.kids = 0; });
+  const kids = [];
+  let bornM = 0, bornTotal = 0;
+  for (const f of females) {
+    const d = elig[(Math.random() * elig.length) | 0];
+    const pSon = (f.g + d.g) / 2;
+    for (let k = 0; k < LITTER; k++) {
+      const male = Math.random() < pSon;
+      const g = clamp01((Math.random() < 0.5 ? f.g : d.g) + gauss() * P.mut / 100);
+      bornTotal++; if (male) bornM++;
+      if (male && Math.random() > P.surv / 100) continue;
+      d.kids++;
+      const b = newBlob(male, g, Math.min(960, Math.max(40, f.x + (Math.random() - .5) * 90)), Math.min(860, Math.max(40, f.y + (Math.random() - .5) * 90)));
+      if (!inIsland(b.x, b.y, 0.92)) { const [x, y] = randomSpot(); b.x = x; b.y = y; }
+      kids.push(b);
+    }
+  }
+  const fathered = males.filter(m => m.kids > 0).length;
+  const topKids = males.reduce((t, m) => Math.max(t, m.kids), 0);
+  shuffle(kids);
+  const limit = P.food ? P.cap : HARD_CAP;
+  pop = kids.length > limit ? kids.slice(0, limit) : kids;
+  gen++;
+  pop.forEach(b => { b.born = performance.now(); });
+  if (!pop.some(a => a.m) || !pop.some(a => !a.m)) { extinct = true; }
+  markEligible();
+  lastStats = computeStats(bornM, bornTotal, fathered, topKids);
+  lastStats.males = males.length;
+  record(lastStats);
+}
+/*SIM-END*/
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const PRESETS = [
+  { name: "Mostly daughters", set: { start: 10 } },
+  { name: "Mostly sons", set: { start: 90 } },
+  { name: "No food limit", set: { start: 10, food: false } },
+  { name: "Half of sons die young", set: { start: 50, surv: 50 } },
+  { name: "Only the top 10% father", set: { start: 50, fath: 10 } }
+];
+const fmt = n => n.toLocaleString("en-US");
+const pct = x => (x * 100).toFixed(1) + "%";
+let running = true, activePreset = 0;
+
+function syncControls() {
+  $("start").value = P.start; $("spread").value = P.spread; $("food").checked = P.food;
+  $("cap").value = P.cap; $("surv").value = P.surv; $("fath").value = P.fath; $("mut").value = P.mut; $("speed").value = P.speed;
+  $("startO").textContent = P.start + "%"; $("spreadO").textContent = "±" + P.spread + "%";
+  $("capO").textContent = fmt(P.cap); $("survO").textContent = P.surv + "%"; $("fathO").textContent = P.fath + "%";
+  $("mutO").textContent = "±" + P.mut + "%"; $("speedO").textContent = P.speed + " gen/s";
+  $("cap").disabled = !P.food;
+  $("capHint").textContent = P.food ? "Starting population is also this number." : "Food limit is off. Population grows to the simulation ceiling of " + fmt(HARD_CAP) + ".";
+  $("ringKey").hidden = P.fath >= 100;
+}
+function applyPreset(i) {
+  activePreset = i;
+  Object.assign(P, DEFAULTS, PRESETS[i].set);
+  [...$("presets").children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  syncControls(); resetSim(); refresh();
+}
+PRESETS.forEach((p, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = p.name;
+  b.setAttribute("aria-pressed", "false"); b.addEventListener("click", () => applyPreset(i));
+  $("presets").appendChild(b);
+});
+const bind = (id, key, live, parse) => $(id).addEventListener("input", e => {
+  P[key] = parse ? parse(e.target) : +e.target.value; syncControls(); if (live) refresh();
+});
+bind("start", "start"); bind("spread", "spread"); bind("cap", "cap", true); bind("surv", "surv"); bind("fath", "fath", true);
+bind("mut", "mut"); bind("speed", "speed"); bind("food", "food", true, el => el.checked);
+$("fath").addEventListener("input", () => { markEligible(); });
+$("play").addEventListener("click", () => { running = !running; $("play").textContent = running ? "Pause" : "Play"; });
+$("step").addEventListener("click", () => { running = false; $("play").textContent = "Play"; step(); refresh(); });
+$("reset").addEventListener("click", () => { resetSim(); refresh(); });
+
+function refresh() {
+  const s = lastStats;
+  $("sGen").textContent = s.gen; $("sPop").textContent = fmt(s.n);
+  $("sAdult").textContent = pct(s.adultMale); $("sBorn").textContent = pct(s.bornMale);
+  $("sFath").textContent = s.gen ? pct(s.males ? s.fathered / s.males : 0) : "n/a";
+  $("sTop").innerHTML = s.gen ? fmt(s.topKids) + " <small>kids</small>" : "n/a";
+  const b = $("banner");
+  if (extinct) { b.hidden = false; b.textContent = "Only one sex is left, so the island has died out. Reset to try again."; }
+  else b.hidden = true;
+  drawChart();
+}
+
+/* ---------- Island drawing ---------- */
+const isl = $("island"), ictx = isl.getContext("2d");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return d;
+}
+function wander(dt) {
+  if (reduceMotion) return;
+  const lim = Math.min(pop.length, 700);
+  for (let i = 0; i < lim; i++) {
+    const a = pop[i];
+    a.vx += (Math.random() - .5) * 60 * dt; a.vy += (Math.random() - .5) * 60 * dt;
+    a.vx *= 0.96; a.vy *= 0.96;
+    const nx = a.x + a.vx * dt * 6, ny = a.y + a.vy * dt * 6;
+    if (inIsland(nx, ny, 0.93)) { a.x = nx; a.y = ny; } else { a.vx *= -1; a.vy *= -1; }
+  }
+}
+function drawIsland(now) {
+  fitCanvas(isl);
+  const W = isl.width, H = isl.height, k = W / 1000;
+  ictx.clearRect(0, 0, W, H);
+  ictx.fillStyle = css("--water"); ictx.fillRect(0, 0, W, H);
+  ictx.beginPath(); ictx.ellipse(500 * k, 450 * k, 470 * k, 420 * k, 0, 0, 7); ictx.fillStyle = css("--island-edge"); ictx.fill();
+  ictx.beginPath(); ictx.ellipse(500 * k, 450 * k, 450 * k, 400 * k, 0, 0, 7); ictx.fillStyle = css("--island"); ictx.fill();
+  const fem = css("--female"), mal = css("--male"), amb = css("--amber");
+  const lim = Math.min(pop.length, 700);
+  const scale = pop.length > 700 ? 0.75 : 1;
+  for (let i = 0; i < lim; i++) {
+    const a = pop[i];
+    const grow = Math.min(1, (now - a.born) / 400);
+    const r = (a.m ? 3.2 + a.s * 4.2 : 5.2) * scale * k * (0.4 + 0.6 * grow) * 1.5;
+    const y = a.y * k;
+    ictx.beginPath(); ictx.ellipse(a.x * k, y + r * 0.2, r, r * 0.88, 0, 0, 7);
+    ictx.fillStyle = a.m ? mal : fem; ictx.fill();
+    ictx.beginPath(); ictx.arc(a.x * k - r * 0.3, y - r * 0.15, r * 0.22, 0, 7); ictx.arc(a.x * k + r * 0.3, y - r * 0.15, r * 0.22, 0, 7);
+    ictx.fillStyle = "rgba(255,255,255,.9)"; ictx.fill();
+    if (a.m && a.top && P.fath < 100) {
+      ictx.beginPath(); ictx.arc(a.x * k, y + r * 0.2, r + 2.5 * k, 0, 7);
+      ictx.strokeStyle = amb; ictx.lineWidth = 2 * k; ictx.stroke();
+    }
+  }
+}
+
+/* ---------- Chart ---------- */
+const ch = $("chart"), cctx = ch.getContext("2d");
+function drawChart() {
+  const d = fitCanvas(ch), W = ch.width, H = ch.height;
+  const padL = 44 * d, padR = 12 * d, padT = 10 * d, padB = 26 * d;
+  const fg = css("--muted"), line = css("--line");
+  cctx.clearRect(0, 0, W, H);
+  cctx.font = (11 * d) + "px " + css("--font-body");
+  const maxGen = Math.max(50, Math.ceil(Math.max(1, gen) / 10) * 10);
+  const X = g => padL + (g / maxGen) * (W - padL - padR);
+  const Y = v => padT + (1 - v) * (H - padT - padB);
+  cctx.lineWidth = 1 * d; cctx.textBaseline = "middle"; cctx.textAlign = "right";
+  for (let v = 0; v <= 1.001; v += 0.25) {
+    cctx.strokeStyle = line; cctx.beginPath(); cctx.moveTo(padL, Y(v)); cctx.lineTo(W - padR, Y(v)); cctx.stroke();
+    cctx.fillStyle = fg; cctx.fillText(Math.round(v * 100) + "%", padL - 6 * d, Y(v));
+  }
+  cctx.textAlign = "center"; cctx.textBaseline = "top";
+  const tick = maxGen <= 60 ? 10 : maxGen <= 150 ? 25 : 50;
+  for (let g = 0; g <= maxGen; g += tick) cctx.fillText(g, X(g), H - padB + 6 * d);
+  cctx.setLineDash([5 * d, 4 * d]); cctx.strokeStyle = fg; cctx.beginPath(); cctx.moveTo(padL, Y(.5)); cctx.lineTo(W - padR, Y(.5)); cctx.stroke(); cctx.setLineDash([]);
+  const series = (key, color) => {
+    cctx.strokeStyle = color; cctx.lineWidth = 2.5 * d; cctx.lineJoin = "round"; cctx.beginPath();
+    history.forEach((h, i) => { const x = X(h.gen), y = Y(h[key]); i ? cctx.lineTo(x, y) : cctx.moveTo(x, y); });
+    cctx.stroke();
+    const l = history[history.length - 1];
+    cctx.fillStyle = color; cctx.beginPath(); cctx.arc(X(l.gen), Y(l[key]), 4 * d, 0, 7); cctx.fill();
+  };
+  series("born", css("--amber")); series("adult", css("--male"));
+}
+
+/* ---------- Main loop ---------- */
+let last = performance.now(), acc = 0;
+function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  if (running && !extinct) {
+    acc += dt * P.speed;
+    let n = 0;
+    while (acc >= 1 && n < 4) { acc -= 1; step(); n++; }
+    if (acc > 4) acc = 0;
+    if (n) refresh();
+  }
+  wander(dt); drawIsland(t);
+  requestAnimationFrame(frame);
+}
+new ResizeObserver(() => drawChart()).observe(ch);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => drawChart());
+applyPreset(0);
+requestAnimationFrame(frame);
+</script>
