@@ -4,76 +4,97 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700&display=swap">
 <style>
-/* Layout: low-poly island stage left, live numbers + controls right, three season charts across the bottom. */
+/* Layout: slim header, a quiet stats strip, island stage beside a grouped control rail, then three full-width season charts. */
 :root {
-  --bg: #eef2f4; --panel: #ffffff; --fg: #14212b; --muted: #5b6b77; --line: #d5dde2;
+  --bg: #f5f6f8; --panel: #ffffff; --fg: #17202b; --muted: #627080; --line: #e1e6ec; --soft: #eef1f5;
   --female: #ee4f8b; --male: #3b7de4; --amber: #c97d10;
   --font-display: "Outfit", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1626; --panel: #172036; --fg: #e8eef7; --muted: #93a2b8; --line: #27324c; --amber: #f0b34f; color-scheme: dark;
+    --bg: #0d121b; --panel: #141b27; --fg: #e9eef5; --muted: #8b99ab; --line: #232d3c; --soft: #1b2434; --amber: #f0b34f; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1626; --panel: #172036; --fg: #e8eef7; --muted: #93a2b8; --line: #27324c; --amber: #f0b34f; color-scheme: dark;
+  --bg: #0d121b; --panel: #141b27; --fg: #e9eef5; --muted: #8b99ab; --line: #232d3c; --soft: #1b2434; --amber: #f0b34f; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5;
-  padding-block: 20px 32px;
+  padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
-h1 { font-family: var(--font-display); font-size: 30px; line-height: 1.1; margin: 0; text-wrap: balance; }
-.lede { color: var(--muted); margin: 6px 0 0; max-width: 70ch; }
-.main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
-.panel h2 { font-family: var(--font-display); font-size: 17px; margin: 0 0 8px; font-weight: 700; }
-.panel h2.small { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.stage { padding: 0; overflow: hidden; position: relative; }
-#island { display: block; width: 100%; aspect-ratio: 10 / 7; background: #2a8fc9; }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
-.ring { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--amber); margin-right: 5px; vertical-align: -2px; }
-.banner { position: absolute; left: 12px; right: 12px; top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-weight: 500; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
-.stats div { min-width: 0; }
+.wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--font-display); font-size: 34px; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
+.lede { color: var(--muted); margin: 0; max-width: 64ch; font-size: 15px; }
+
+.stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 0; border-block: 1px solid var(--line); }
+.stats div { min-width: 0; padding: 14px 16px 12px 0; }
+.stats div + div { padding-left: 16px; border-left: 1px solid var(--line); }
 .stats dt { color: var(--muted); font-size: 12px; }
-.stats dd { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stats dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 26px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stats dd small { font-family: var(--font-body); font-size: 12px; font-weight: 400; color: var(--muted); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.stage { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+#island { display: block; width: 100%; aspect-ratio: 10 / 7; background: #2a8fc9; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 16px; color: var(--muted); font-size: 12px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.ring { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--amber); margin-right: 6px; vertical-align: -1px; }
+.banner { position: absolute; left: 14px; right: 14px; top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-weight: 500; }
+
+.rail { display: grid; gap: 20px; min-width: 0; }
+.group { display: grid; gap: 10px; }
+.group + .group { padding-top: 20px; border-top: 1px solid var(--line); }
+.group h2 { font-family: var(--font-display); font-size: 13px; font-weight: 600; margin: 0; color: var(--muted); letter-spacing: .02em; }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
-button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+button { font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; transition: border-color .12s, background .12s; }
 button:hover { border-color: var(--muted); }
-button.primary { background: var(--male); border-color: var(--male); color: #fff; font-weight: 600; }
-button[aria-pressed="true"] { border-color: var(--amber); }
+button[aria-pressed="true"] { background: var(--soft); border-color: var(--fg); }
+button.primary { background: var(--fg); border-color: var(--fg); color: var(--bg); font-weight: 600; padding-inline: 16px; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
-.ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-top: 12px; }
-.ctl label { font-weight: 500; }
-.ctl output { font-variant-numeric: tabular-nums; color: var(--muted); }
-.ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--male); margin: 0; }
-.ctl .hint { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
-.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 500; }
-.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.charts canvas { display: block; width: 100%; height: 230px; }
-.chartkey { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 4px; min-height: 18px; }
-.chartkey i { display: inline-block; width: 16px; height: 0; border-top: 3px solid; margin-right: 5px; vertical-align: 3px; }
-.note { color: var(--muted); font-size: 12px; max-width: 100ch; margin: 0; }
-@media (max-width: 900px) { .main, .charts { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: baseline; }
+.ctl label { font-weight: 500; font-size: 13px; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+.ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--fg); margin: 0; }
+.ctl .hint { grid-column: 1 / -1; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; }
+.check input { accent-color: var(--fg); }
+
+.charts { display: grid; gap: 36px; }
+.chart { display: grid; gap: 10px; min-width: 0; }
+.chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.chart h2 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 0; }
+.chart canvas { display: block; width: 100%; height: 280px; }
+.chartkey { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.chartkey i { display: inline-block; width: 16px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; }
+.note { color: var(--muted); font-size: 12px; max-width: 90ch; margin: 0; padding-top: 20px; border-top: 1px solid var(--line); }
+@media (max-width: 960px) { .main { grid-template-columns: minmax(0, 1fr); } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stats div:nth-child(4) { border-left: 0; padding-left: 0; } .stats div:nth-child(n+4) { border-top: 1px solid var(--line); } }
+@media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats div:nth-child(n) { border-left: 0; padding-left: 0; } .stats div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); } .stats div:nth-child(n+3) { border-top: 1px solid var(--line); } h1 { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; transition: none; } }
 </style>
 
 <div class="wrap">
   <header>
     <h1>Blob Island</h1>
-    <p class="lede">Every blob carries one gene: the chance that a baby is a son. Parents pass it on, mutations nudge it, and the island's fruit decides who gets grandchildren. Start it lopsided and watch where it settles.</p>
+    <p class="lede">Every blob carries one gene: the chance that a baby is a son. Parents pass it on, mutations nudge it, and the island's food decides who gets grandchildren. Start it lopsided and watch where it settles.</p>
   </header>
 
+  <dl class="stats" aria-label="Live numbers">
+    <div><dt>Season</dt><dd id="sGen">0</dd></div>
+    <div><dt>Blobs on the island</dt><dd id="sPop">0</dd></div>
+    <div><dt>Adults who are male</dt><dd id="sAdult">0%</dd></div>
+    <div><dt>Babies born male</dt><dd id="sBorn">0%</dd></div>
+    <div><dt>Males who fathered</dt><dd id="sFath">0%</dd></div>
+    <div><dt>Busiest father</dt><dd id="sTop">0 <small>kids</small></dd></div>
+  </dl>
+
   <div class="main">
-    <section class="panel stage" aria-label="Island">
+    <section class="stage" aria-label="Island">
       <canvas id="island" role="img" aria-label="Pink female and blue male blobs wandering on a low-poly island"></canvas>
       <div id="banner" class="banner" hidden></div>
       <div class="legend">
@@ -84,60 +105,54 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
       </div>
     </section>
 
-    <div style="display:grid;gap:16px;min-width:0">
-      <section class="panel" aria-label="Live numbers">
-        <h2 class="small">Live numbers</h2>
-        <dl class="stats">
-          <div><dt>Season</dt><dd id="sGen">0</dd></div>
-          <div><dt>Blobs on the island</dt><dd id="sPop">0</dd></div>
-          <div><dt>Adults who are male</dt><dd id="sAdult">0%</dd></div>
-          <div><dt>Babies born male</dt><dd id="sBorn">0%</dd></div>
-          <div><dt>Males who fathered</dt><dd id="sFath">0%</dd></div>
-          <div><dt>Busiest father</dt><dd id="sTop">0 <small>kids</small></dd></div>
-        </dl>
-      </section>
-
-      <section class="panel" aria-label="Controls">
-        <h2 class="small">Scenarios</h2>
+    <aside class="rail" aria-label="Controls">
+      <div class="group">
+        <h2>Scenario</h2>
         <div class="presets" id="presets"></div>
-        <div class="row" style="margin-top:12px">
+        <div class="row">
           <button id="play" class="primary" type="button">Pause</button>
           <button id="step" type="button">Step</button>
           <button id="reset" type="button">Reset</button>
         </div>
+        <div class="ctl"><label for="speed">Speed</label><output id="speedO"></output>
+          <input id="speed" type="range" min="1" max="30" step="1"></div>
+      </div>
 
-        <div class="ctl"><label for="start">Sun chance at the start (and share of males)</label><output id="startO"></output>
+      <div class="group">
+        <h2>Genes</h2>
+        <div class="ctl"><label for="start">Sun chance at the start</label><output id="startO"></output>
           <input id="start" type="range" min="2" max="98" step="1"><span class="hint">Every blob starts with this chance of having a son. Applies on reset.</span></div>
         <div class="ctl"><label for="mut">Mutation size</label><output id="mutO"></output>
           <input id="mut" type="range" min="0" max="8" step="0.5"><span class="hint">0 means no new gene variants ever appear.</span></div>
+      </div>
+
+      <div class="group">
+        <h2>Island rules</h2>
         <div class="check"><input id="food" type="checkbox"><label for="food">Limited food</label></div>
         <div class="ctl"><label for="cap">Food for this many blobs</label><output id="capO"></output>
           <input id="cap" type="range" min="50" max="1500" step="50"><span class="hint" id="capHint"></span></div>
         <div class="ctl"><label for="surv">Sons who survive to adulthood</label><output id="survO"></output>
           <input id="surv" type="range" min="10" max="100" step="5"></div>
-        <div class="ctl"><label for="fath">Males allowed to father (biggest first)</label><output id="fathO"></output>
-          <input id="fath" type="range" min="2" max="100" step="1"></div>
-        <div class="ctl"><label for="speed">Speed</label><output id="speedO"></output>
-          <input id="speed" type="range" min="1" max="30" step="1"></div>
-      </section>
-    </div>
+        <div class="ctl"><label for="fath">Males allowed to father</label><output id="fathO"></output>
+          <input id="fath" type="range" min="2" max="100" step="1"><span class="hint">Biggest males first.</span></div>
+      </div>
+    </aside>
   </div>
 
   <div class="charts">
-    <section class="panel" aria-label="Blobs on the island">
-      <h2>Blobs on the island</h2>
+    <section class="chart" aria-label="Blobs on the island">
+      <div class="chart-head"><h2>Blobs on the island</h2><div class="chartkey" id="kPop"></div></div>
       <canvas id="cPop" role="img" aria-label="Log-scale line chart of population by season"></canvas>
-      <div class="chartkey" id="kPop"></div>
     </section>
-    <section class="panel" aria-label="Share of sons">
-      <h2>Share of sons</h2>
+    <section class="chart" aria-label="Share of sons">
+      <div class="chart-head"><h2>Share of sons</h2>
+        <div class="chartkey"><span><i style="border-color:var(--male)"></i>Born male</span><span><i style="border-color:var(--fg)"></i>Adults who are male</span></div></div>
       <canvas id="cShare" role="img" aria-label="Stacked chart of the share of sons among newborns by season"></canvas>
-      <div class="chartkey"><span><i style="border-color:var(--male)"></i>Born male</span><span><i style="border-color:var(--fg)"></i>Adults who are male</span></div>
     </section>
-    <section class="panel" aria-label="Babies each season">
-      <h2>Babies each season</h2>
-      <canvas id="cBabies" role="img" aria-label="Stacked area chart of daughters and sons joining the island each season"></canvas>
-      <div class="chartkey"><span><i style="border-color:var(--female)"></i>Daughters born</span><span><i style="border-color:var(--male)"></i>Sons born</span></div>
+    <section class="chart" aria-label="Babies each season">
+      <div class="chart-head"><h2>Babies each season</h2>
+        <div class="chartkey"><span><i style="border-color:var(--female)"></i>Daughters born</span><span><i style="border-color:var(--male)"></i>Sons born</span></div></div>
+      <canvas id="cBabies" role="img" aria-label="Stacked area chart of daughters and sons born each season"></canvas>
     </section>
   </div>
   <p class="note">Each season every female has one baby, and a random eligible male is its father. A baby is a son with probability equal to the average of its parents' sun chances, and inherits one parent's sun chance plus a small mutation. Nobody dies of old age. If food is limited, the island keeps a random sample of adults and babies together, up to its capacity. Sons who die young still cost their mother her baby, so newborns hold near 50% male while adults fall short of it. With unlimited food the true population is tracked as a number while the island simulates a random sample of up to 3,000 blobs; at most 700 are drawn. This is a rebuild from the rules described in the 8 Minute Analysis video, not the creator's code.</p>
@@ -206,8 +221,7 @@ function step() {
     if (male) bornM++;
     d.kids++;
     if (male && Math.random() > P.surv / 100) continue;
-    let x = f.x + (Math.random() - .5) * 90, y = f.y + (Math.random() - .5) * 90;
-    if (!inIsland(x, y, 0.9)) [x, y] = randomSpot();
+    const [x, y] = randomSpot();
     babies.push(newBlob(male, g, x, y));
   }
   const fathered = males.filter(m => m.kids > 0).length;
