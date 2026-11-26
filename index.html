@@ -72,6 +72,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .chart canvas { display: block; width: 100%; height: 280px; }
 .chartkey { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
 .chartkey i { display: inline-block; width: 16px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; }
+.note a { color: var(--fg); text-underline-offset: 2px; }
+.note.credit { border-top: 0; padding-top: 0; margin-top: -12px; }
 .note { color: var(--muted); font-size: 12px; max-width: 90ch; margin: 0; padding-top: 20px; border-top: 1px solid var(--line); }
 @media (max-width: 960px) { .main { grid-template-columns: minmax(0, 1fr); } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stats div:nth-child(4) { border-left: 0; padding-left: 0; } .stats div:nth-child(n+4) { border-top: 1px solid var(--line); } }
 @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats div:nth-child(n) { border-left: 0; padding-left: 0; } .stats div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); } .stats div:nth-child(n+3) { border-top: 1px solid var(--line); } h1 { font-size: 28px; } }
@@ -155,7 +157,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
       <canvas id="cBabies" role="img" aria-label="Stacked area chart of daughters and sons born each season"></canvas>
     </section>
   </div>
-  <p class="note">Each season every female has one baby, and a random eligible male is its father. A baby is a son with probability equal to the average of its parents' sun chances, and inherits one parent's sun chance plus a small mutation. Nobody dies of old age. If food is limited, the island keeps a random sample of adults and babies together, up to its capacity. Sons who die young still cost their mother her baby, so newborns hold near 50% male while adults fall short of it. With unlimited food the true population is tracked as a number while the island simulates a random sample of up to 3,000 blobs; at most 700 are drawn. This is a rebuild from the rules described in the 8 Minute Analysis video, not the creator's code.</p>
+  <p class="note">Each season every female has one baby, and a random eligible male is its father. A baby is a son with probability equal to the average of its parents' sun chances, and inherits one parent's sun chance plus a small mutation. Nobody dies of old age. If food is limited, the island keeps a random sample of adults and babies together, up to its capacity. Sons who die young still cost their mother her baby, so newborns hold near 50% male while adults fall short of it. With unlimited food the true population is tracked as a number while the island simulates a random sample of up to 3,000 blobs; at most 700 are drawn. </p>
+  <p class="note credit">Based on the video <a href="https://www.youtube.com/watch?v=w25D_Lzu9Fg" target="_blank" rel="noopener">"Why Aren't There Way More Women Than Men?"</a> by 8 Minute Analysis. The rules and idea come from that video; this is an independent rebuild, not the creator's code or artwork.</p>
 </div>
 
 <script>
